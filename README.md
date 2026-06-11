@@ -1,0 +1,140 @@
+# FreeImg2
+
+FreeImg2 是一个基于 Vue 3 + Spring Boot 的 AI 图片生成平台，包含图片生成、图片编辑、公开画廊、提示词模板、资源管理、聊天和后台管理等功能。
+
+## 功能特性
+
+- AI 图片生成与图片编辑任务
+- 图片公开/私有切换、画廊展示、详情页和点赞
+- 用户注册、登录、审批、封禁和邀请码
+- 管理后台统计、用户管理、邀请码管理、提示词模板管理和站点配置
+- 聊天页面，支持流式响应
+- Docker Compose 一键构建前后端与 webchat2api 服务
+
+## 技术栈
+
+### 前端
+
+- Vue 3
+- Vite
+- Pinia
+- Vue Router
+- Tailwind CSS
+- Axios
+
+### 后端
+
+- Java 21
+- Spring Boot 3
+- MyBatis-Plus
+- MySQL
+- Redis
+- Sa-Token
+- LangChain4j
+
+## 目录结构
+
+```text
+freeimg2/
+├── backend/              # Spring Boot 后端
+├── frontend/             # Vue 前端
+├── docker-compose.yml    # Docker Compose 示例配置
+├── pom.xml               # Maven 父工程
+└── README.md
+```
+
+## 环境要求
+
+- JDK 21+
+- Maven 3.9+
+- Node.js 22+
+- pnpm
+- MySQL 8+
+- Redis 6+
+- Docker / Docker Compose（可选）
+
+## 配置说明
+
+仓库中的配置只保留示例值。部署前请通过环境变量或本地配置替换为自己的真实值，不要把真实密码、域名、API Key 或私钥提交到公开仓库。
+
+常用环境变量：
+
+| 变量 | 说明 | 示例 |
+| --- | --- | --- |
+| `MYSQL_URL` | MySQL JDBC 地址 | `jdbc:mysql://localhost:3306/freeimg2?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8` |
+| `MYSQL_USER` | MySQL 用户名 | `freeimg` |
+| `MYSQL_PASSWORD` | MySQL 密码 | `change-me-db-password` |
+| `REDIS_HOST` | Redis 主机 | `localhost` |
+| `REDIS_PORT` | Redis 端口 | `6379` |
+| `API_BASE_URL` | 图片/聊天 API 服务地址 | `http://localhost:83` |
+| `API_KEY` | 图片/聊天 API Key | `change-me-api-key` |
+| `IMAGE_BASE_URL` | 对外访问图片的基础地址 | `https://example.com` |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile 后端密钥，可留空关闭校验 | 空字符串 |
+| `VITE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile 前端 site key，可留空不加载组件 | 空字符串 |
+
+## 初始化数据库
+
+执行后端 SQL 初始化表结构：
+
+```bash
+mysql -u root -p < backend/src/main/resources/schema.sql
+```
+
+第一个注册的用户会自动成为管理员，后续用户默认需要管理员审批；也可以通过管理员后台生成邀请码，让新用户注册后自动通过审批。
+
+## 本地开发
+
+### 启动后端
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+后端默认监听 `http://localhost:8080`。
+
+### 启动前端
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+前端默认监听 `http://localhost:5173`，开发环境会把 `/api` 代理到 `http://localhost:8080`。
+
+## Docker Compose 部署
+
+先根据自己的环境修改 `docker-compose.yml` 中的示例值，例如数据库地址、Redis 地址、API Key、图片访问域名和本地挂载路径。
+
+启动：
+
+```bash
+docker compose up -d --build
+```
+
+默认端口：
+
+- 前端：`http://localhost:8088`
+- webchat2api：`http://localhost:83`
+- 后端容器内部端口：`8080`，由前端 Nginx 通过服务名代理访问
+
+## 安全提醒
+
+- 公开仓库前请确认 Git 历史中没有提交过真实密钥、密码、域名或证书。
+- 如果历史提交中可能包含敏感信息，建议创建一个不含历史记录的新初始提交后再推送。
+- 即使删除了 Git 历史，也应轮换已经暴露过的密码、API Key、Turnstile key 和其他凭据。
+- `.env`、`.env.*` 已被忽略；如果需要提供配置模板，请使用 `.env.example`。
+
+## 常用命令
+
+```bash
+# 前端构建
+cd frontend && pnpm build
+
+# 后端打包
+cd backend && mvn clean package
+
+# Docker 构建并启动
+docker compose up -d --build
+```

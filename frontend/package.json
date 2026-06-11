@@ -1,0 +1,26 @@
+{
+  "name": "freeimg2-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@multiavatar/multiavatar": "^1.0.7",
+    "axios": "^1.7.9",
+    "dompurify": "^3.4.8",
+    "marked": "^18.0.5",
+    "pinia": "^3.0.2",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "tailwindcss": "^4.1.4",
+    "vite": "^6.2.4"
+  }
+}

@@ -1,0 +1,113 @@
+CREATE DATABASE IF NOT EXISTS freeimg2 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE freeimg2;
+
+-- 用户表
+CREATE TABLE IF NOT EXISTS `user` (
+  `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+  `username` VARCHAR(50) UNIQUE NOT NULL,
+  `password` VARCHAR(100) NOT NULL,
+  `nickname` VARCHAR(50) DEFAULT NULL,
+  `avatar` VARCHAR(500) DEFAULT NULL,
+  `email` VARCHAR(100) DEFAULT NULL,
+  `role` VARCHAR(20) NOT NULL DEFAULT 'user',
+  `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0待审批 1已通过 2已拒绝 3已封禁',
+  `last_login_ip` VARCHAR(45) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted` TINYINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 图片记录表
+CREATE TABLE IF NOT EXISTS `image_record` (
+  `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `prompt` TEXT NOT NULL,
+  `image_url` VARCHAR(1000) NOT NULL,
+  `thumbnail_url` VARCHAR(1000) DEFAULT NULL,
+  `model` VARCHAR(50) NOT NULL DEFAULT 'grok-imagine-image',
+  `type` TINYINT NOT NULL DEFAULT 0 COMMENT '0生成 1编辑',
+  `visibility` TINYINT NOT NULL DEFAULT 0 COMMENT '0公开 1私有',
+  `like_count` INT NOT NULL DEFAULT 0,
+  `view_count` INT NOT NULL DEFAULT 0,
+  `source_image_url` VARCHAR(1000) DEFAULT NULL,
+  `ext_params` JSON DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted` TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_user_id (user_id),
+  INDEX idx_visibility (visibility),
+  INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 生成任务表
+CREATE TABLE IF NOT EXISTS `generation_task` (
+  `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `prompt` TEXT NOT NULL,
+  `model` VARCHAR(50) NOT NULL,
+  `n` INT NOT NULL DEFAULT 1,
+  `type` TINYINT NOT NULL DEFAULT 0 COMMENT '0生成 1编辑',
+  `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0待处理 1处理中 2成功 3失败',
+  `image_record_id` BIGINT DEFAULT NULL,
+  `error_message` VARCHAR(1000) DEFAULT NULL,
+  `size` VARCHAR(20) DEFAULT 'auto',
+  `image_urls` JSON DEFAULT NULL,
+  `ext_params` JSON DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 点赞记录表
+CREATE TABLE IF NOT EXISTS `like_record` (
+  `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `image_id` BIGINT NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_user_image (user_id, image_id),
+  INDEX idx_image_id (image_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Prompt模板表
+CREATE TABLE IF NOT EXISTS `prompt_template` (
+  `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+  `title` VARCHAR(100) NOT NULL,
+  `content` TEXT NOT NULL,
+  `category` VARCHAR(50) DEFAULT NULL,
+  `username` VARCHAR(100) DEFAULT NULL,
+  `image_url` VARCHAR(1000) DEFAULT NULL,
+  `image_urls` JSON DEFAULT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `deleted` TINYINT NOT NULL DEFAULT 0,
+  INDEX idx_category (category)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 邀请码表
+CREATE TABLE IF NOT EXISTS `invite_code` (
+  `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+  `code` VARCHAR(32) UNIQUE NOT NULL,
+  `created_by` BIGINT NOT NULL COMMENT '管理员ID',
+  `max_uses` INT NOT NULL DEFAULT 1,
+  `use_count` INT NOT NULL DEFAULT 0,
+  `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0可用 1已用完 2已禁用',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 站点配置表
+CREATE TABLE IF NOT EXISTS `site_config` (
+  `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+  `config_key` VARCHAR(100) UNIQUE NOT NULL,
+  `config_value` VARCHAR(500) DEFAULT NULL,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 每日用量表
+CREATE TABLE IF NOT EXISTS `daily_usage` (
+  `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `usage_date` DATE NOT NULL,
+  `generate_count` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_user_date (user_id, usage_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
