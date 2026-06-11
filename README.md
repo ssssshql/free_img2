@@ -11,6 +11,12 @@ FreeImg2 是一个基于 Vue 3 + Spring Boot 的 AI 图片生成平台，包含�
 - 聊天页面，支持流式响应
 - Docker Compose 一键构建前后端与 webchat2api 服务
 
+## 系统截图
+
+![系统截图 1](https://picgo.19991029.xyz/20260611131735929.png)
+
+![系统截图 2](https://picgo.19991029.xyz/20260611131805187.png)
+
 ## 技术栈
 
 ### 前端
