@@ -56,7 +56,8 @@ export function chatStream(messages, onChunk, onDone, onError, systemPrompt, sig
         }
         read()
       }).catch(err => {
-        if (err.name !== 'AbortError') onError(err)
+        if (err.name === 'AbortError') onDone()
+        else onError(err)
       })
     }
 

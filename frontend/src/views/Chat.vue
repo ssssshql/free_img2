@@ -128,7 +128,7 @@
 
                 <!-- AI 消息 -->
                 <div v-else>
-                  <div class="markdown-body text-[16px] leading-[1.85] text-[#333] break-words" v-html="renderMarkdown(msg.content)"></div>
+                  <div class="markdown-body text-[16px] leading-[1.85] text-[#333] break-words" @click="handleMarkdownClick" v-html="renderMarkdown(msg.content)"></div>
                   <div v-if="msg.loading" class="mt-1 flex items-center gap-1.5 text-[#bbb]">
                     <span class="w-1 h-1 rounded-full bg-[#bbb] animate-pulse"></span>
                     <span class="w-1 h-1 rounded-full bg-[#bbb] animate-pulse" style="animation-delay:0.15s"></span>
@@ -205,6 +205,7 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
+import hljs from 'highlight.js/lib/common'
 import { chatStream } from '@/api/chat'
 import NavBar from '@/components/NavBar.vue'
 
@@ -238,19 +239,8 @@ const CODE_LANGUAGE_ALIASES = {
   'c#': 'csharp',
   cpp: 'cpp',
   'c++': 'cpp',
-  html: 'html',
-  xml: 'html',
-  vue: 'html'
-}
-
-const CODE_KEYWORDS = {
-  javascript: ['await', 'async', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'else', 'export', 'extends', 'finally', 'for', 'from', 'function', 'if', 'import', 'in', 'let', 'new', 'of', 'return', 'super', 'switch', 'this', 'throw', 'try', 'typeof', 'var', 'void', 'while', 'yield', 'true', 'false', 'null', 'undefined'],
-  typescript: ['await', 'async', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'declare', 'else', 'enum', 'export', 'extends', 'finally', 'for', 'from', 'function', 'if', 'implements', 'import', 'in', 'interface', 'let', 'namespace', 'new', 'of', 'private', 'protected', 'public', 'readonly', 'return', 'super', 'switch', 'this', 'throw', 'try', 'type', 'typeof', 'var', 'void', 'while', 'yield', 'true', 'false', 'null', 'undefined'],
-  java: ['abstract', 'boolean', 'break', 'case', 'catch', 'class', 'continue', 'default', 'else', 'enum', 'extends', 'final', 'finally', 'for', 'if', 'implements', 'import', 'instanceof', 'interface', 'new', 'null', 'private', 'protected', 'public', 'return', 'static', 'super', 'switch', 'this', 'throw', 'throws', 'try', 'void', 'while', 'true', 'false'],
-  python: ['and', 'as', 'async', 'await', 'break', 'class', 'continue', 'def', 'elif', 'else', 'except', 'finally', 'for', 'from', 'if', 'import', 'in', 'is', 'lambda', 'None', 'not', 'or', 'pass', 'return', 'self', 'try', 'while', 'with', 'yield', 'True', 'False'],
-  bash: ['case', 'cd', 'do', 'done', 'echo', 'elif', 'else', 'esac', 'export', 'fi', 'for', 'function', 'if', 'in', 'local', 'return', 'then', 'until', 'while'],
-  sql: ['add', 'alter', 'and', 'as', 'by', 'case', 'create', 'delete', 'desc', 'distinct', 'drop', 'else', 'end', 'from', 'group', 'having', 'in', 'insert', 'into', 'is', 'join', 'left', 'like', 'limit', 'not', 'null', 'on', 'or', 'order', 'right', 'select', 'set', 'table', 'then', 'update', 'values', 'when', 'where'],
-  json: ['true', 'false', 'null']
+  vue: 'xml',
+  html: 'xml'
 }
 
 function escapeHtml(value) {
@@ -269,47 +259,78 @@ function normalizeCodeLanguage(lang) {
 }
 
 function highlightCode(code, lang) {
-  let html = escapeHtml(code)
   const language = normalizeCodeLanguage(lang)
-  const tokens = []
-
-  const capture = (pattern, className) => {
-    html = html.replace(pattern, match => {
-      const key = String.fromCharCode(0xe000 + tokens.length)
-      tokens.push(`<span class="${className}">${match}</span>`)
-      return key
-    })
+  if (language && hljs.getLanguage(language)) {
+    return hljs.highlight(code || '', { language, ignoreIllegals: true }).value
   }
+  return hljs.highlightAuto(code || '').value
+}
 
-  capture(/&lt;!--[\s\S]*?--&gt;/g, 'tok-comment')
-  capture(/\/\*[\s\S]*?\*\//g, 'tok-comment')
-  if (['javascript', 'typescript', 'java', 'cpp', 'csharp'].includes(language)) capture(/\/\/[^\n]*/g, 'tok-comment')
-  if (['bash', 'python', 'yaml'].includes(language)) capture(/#[^\n]*/g, 'tok-comment')
-  if (language === 'sql') capture(/--[^\n]*/g, 'tok-comment')
-  capture(/(&quot;(?:\\.|(?!&quot;)[\s\S])*?&quot;|'(?:\\.|[^'\\])*?'|`(?:\\.|[^`\\])*?`)/g, 'tok-string')
+function displayCodeLanguage(lang) {
+  return String(lang || '').trim().split(/\s+/)[0] || 'text'
+}
 
-  if (['html'].includes(language)) {
-    capture(/&lt;\/?[A-Za-z][\w:-]*/g, 'tok-tag')
-    capture(/\b[A-Za-z_:][\w:.-]*(?=\=)/g, 'tok-attr')
+function encodeCodePayload(value) {
+  try {
+    return btoa(unescape(encodeURIComponent(String(value || ''))))
+  } catch (e) {
+    return ''
   }
+}
 
-  const keywords = CODE_KEYWORDS[language]
-  if (keywords?.length) {
-    const flags = language === 'sql' ? 'gi' : 'g'
-    capture(new RegExp(`\\b(?:${keywords.join('|')})\\b`, flags), 'tok-keyword')
+function decodeCodePayload(value) {
+  try {
+    return decodeURIComponent(escape(atob(value || '')))
+  } catch (e) {
+    return ''
   }
+}
 
-  capture(/\b\d+(?:\.\d+)?\b/g, 'tok-number')
-  capture(/\b[A-Za-z_$][\w$]*(?=\s*\()/g, 'tok-function')
+function fallbackCopyText(text) {
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.setAttribute('readonly', '')
+  textarea.style.position = 'fixed'
+  textarea.style.opacity = '0'
+  document.body.appendChild(textarea)
+  textarea.select()
+  document.execCommand('copy')
+  textarea.remove()
+}
 
-  return html.replace(/[-]/g, ch => tokens[ch.charCodeAt(0) - 0xe000])
+async function copyCodeBlock(button) {
+  const code = decodeCodePayload(button.dataset.code || '')
+  if (!code) return
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(code)
+    } else {
+      fallbackCopyText(code)
+    }
+    button.textContent = '已复制'
+    button.classList.add('copied')
+    setTimeout(() => {
+      button.textContent = '复制'
+      button.classList.remove('copied')
+    }, 1200)
+  } catch (e) {
+    button.textContent = '失败'
+    setTimeout(() => { button.textContent = '复制' }, 1200)
+  }
+}
+
+function handleMarkdownClick(event) {
+  const button = event.target.closest?.('.code-copy-btn')
+  if (!button) return
+  copyCodeBlock(button)
 }
 
 const markdownRenderer = {
   code({ text, lang }) {
     const language = normalizeCodeLanguage(lang)
-    const label = language || 'text'
-    return `<pre class="code-block"><div class="code-block__header"><span class="code-block__dot"></span><span class="code-block__lang">${escapeHtml(label)}</span></div><code class="language-${escapeHtml(label)}">${highlightCode(text, language)}</code></pre>`
+    const label = displayCodeLanguage(lang)
+    const payload = encodeCodePayload(text)
+    return `<pre class="code-block"><div class="code-block__header"><span class="code-block__lang">${escapeHtml(label)}</span><button class="code-copy-btn" type="button" data-code="${payload}">复制</button></div><code class="language-${escapeHtml(language || 'plaintext')}">${highlightCode(text, language)}</code></pre>`
   }
 }
 
@@ -327,7 +348,9 @@ const filteredConversations = computed(() => {
 })
 
 function renderMarkdown(content) {
-  return DOMPurify.sanitize(marked.parse(content || ''))
+  return DOMPurify.sanitize(marked.parse(content || ''), {
+    ADD_ATTR: ['class', 'data-code']
+  })
 }
 
 function formatDateTime(ts) {
@@ -347,11 +370,26 @@ function createConversationTitle(text) {
   return title.length > 22 ? `${title.slice(0, 22)}…` : title
 }
 
+function resetStaleLoadingMessages() {
+  let changed = false
+  conversations.value.forEach(conv => {
+    conv.messages?.forEach(msg => {
+      if (msg.loading) {
+        msg.loading = false
+        if (!msg.content) msg.content = '上次回复中断，请重新发送消息。'
+        changed = true
+      }
+    })
+  })
+  if (changed) saveConversations()
+}
+
 function loadConversations() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved) {
       conversations.value = JSON.parse(saved)
+      resetStaleLoadingMessages()
       if (conversations.value.length > 0 && !currentConversation.value) {
         currentConversation.value = conversations.value[0]
       }
@@ -409,7 +447,10 @@ function stopGeneration() {
   streamController.value = null
   if (currentConversation.value) {
     const loadingMsg = currentConversation.value.messages.findLast?.(m => m.loading)
-    if (loadingMsg) loadingMsg.loading = false
+    if (loadingMsg) {
+      loadingMsg.loading = false
+      if (!loadingMsg.content) loadingMsg.content = '已停止生成。'
+    }
     saveConversations()
   }
   loading.value = false
@@ -604,20 +645,12 @@ onMounted(() => {
 .markdown-body :deep(.code-block__header) {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  height: 2.25rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 2.35rem;
   border-bottom: 1px solid #24272e;
   background: linear-gradient(180deg, #161b22 0%, #111820 100%);
-  padding: 0 0.9rem;
-}
-
-.markdown-body :deep(.code-block__dot) {
-  width: 0.56rem;
-  height: 0.56rem;
-  border-radius: 999px;
-  background: #ff5f57;
-  box-shadow: 0.85rem 0 0 #ffbd2e, 1.7rem 0 0 #28c840;
-  margin-right: 1.7rem;
+  padding: 0 0.75rem 0 0.95rem;
 }
 
 .markdown-body :deep(.code-block__lang) {
@@ -626,6 +659,30 @@ onMounted(() => {
   font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.markdown-body :deep(.code-copy-btn) {
+  border: 1px solid #30363d;
+  border-radius: 999px;
+  background: #0d1117;
+  padding: 0.22rem 0.65rem;
+  color: #8b949e;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.markdown-body :deep(.code-copy-btn:hover) {
+  border-color: #484f58;
+  background: #161b22;
+  color: #f0f6fc;
+}
+
+.markdown-body :deep(.code-copy-btn.copied) {
+  border-color: #238636;
+  background: rgba(35, 134, 54, 0.14);
+  color: #7ee787;
 }
 
 .markdown-body :deep(pre.code-block code) {
@@ -653,33 +710,68 @@ onMounted(() => {
   border-radius: 999px;
 }
 
-.markdown-body :deep(.tok-comment) {
+.markdown-body :deep(.hljs-comment),
+.markdown-body :deep(.hljs-quote) {
   color: #8b949e;
   font-style: italic;
 }
 
-.markdown-body :deep(.tok-keyword) {
+.markdown-body :deep(.hljs-keyword),
+.markdown-body :deep(.hljs-selector-tag),
+.markdown-body :deep(.hljs-subst) {
   color: #ff7b72;
+  font-weight: 600;
 }
 
-.markdown-body :deep(.tok-string) {
+.markdown-body :deep(.hljs-string),
+.markdown-body :deep(.hljs-doctag),
+.markdown-body :deep(.hljs-regexp) {
   color: #a5d6ff;
 }
 
-.markdown-body :deep(.tok-number) {
+.markdown-body :deep(.hljs-number),
+.markdown-body :deep(.hljs-literal),
+.markdown-body :deep(.hljs-variable),
+.markdown-body :deep(.hljs-template-variable) {
   color: #79c0ff;
 }
 
-.markdown-body :deep(.tok-function) {
+.markdown-body :deep(.hljs-title),
+.markdown-body :deep(.hljs-title.function_),
+.markdown-body :deep(.hljs-function) {
   color: #d2a8ff;
 }
 
-.markdown-body :deep(.tok-tag) {
+.markdown-body :deep(.hljs-attr),
+.markdown-body :deep(.hljs-attribute),
+.markdown-body :deep(.hljs-property),
+.markdown-body :deep(.hljs-meta),
+.markdown-body :deep(.hljs-selector-attr) {
+  color: #ffa657;
+}
+
+.markdown-body :deep(.hljs-tag),
+.markdown-body :deep(.hljs-name),
+.markdown-body :deep(.hljs-built_in),
+.markdown-body :deep(.hljs-type),
+.markdown-body :deep(.hljs-class .hljs-title) {
   color: #7ee787;
 }
 
-.markdown-body :deep(.tok-attr) {
-  color: #ffa657;
+.markdown-body :deep(.hljs-symbol),
+.markdown-body :deep(.hljs-bullet),
+.markdown-body :deep(.hljs-link) {
+  color: #f2cc60;
+}
+
+.markdown-body :deep(.hljs-deletion) {
+  color: #ffdcd7;
+  background: #67060c;
+}
+
+.markdown-body :deep(.hljs-addition) {
+  color: #aff5b4;
+  background: #033a16;
 }
 
 .markdown-body :deep(blockquote) {
@@ -687,6 +779,13 @@ onMounted(() => {
   padding-left: 0.85rem;
   color: #888;
   font-style: italic;
+}
+
+.markdown-body :deep(hr) {
+  height: 1px;
+  margin: 1.5rem 0;
+  border: 0;
+  background: linear-gradient(90deg, transparent 0%, #ececec 16%, #d6d6d6 50%, #ececec 84%, transparent 100%);
 }
 
 .markdown-body :deep(h1),
