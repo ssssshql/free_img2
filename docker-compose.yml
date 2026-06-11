@@ -7,14 +7,14 @@ services:
     container_name: webchat2api
     restart: unless-stopped
     ports:
-      - "83:83"
+      - "${WEBCHAT_PORT:-83}:83"
     volumes:
-      - ./data/webchat2api:/app/data
+      - ${WEBCHAT_DATA_DIR:-./data/webchat2api}:/app/data
     environment:
       - PORT=83
       - HOST=0.0.0.0
-      - LOGIN_SECRET=change-me-login-secret
-      - PROXY_URL=http://host.docker.internal:7890
+      - LOGIN_SECRET=${LOGIN_SECRET:-change-me-login-secret}
+      - PROXY_URL=${PROXY_URL:-http://host.docker.internal:7890}
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
@@ -29,16 +29,17 @@ services:
 #      - "8803:8080"
     environment:
 #      - SPRING_PROFILES_ACTIVE=prod
-      - JAVA_OPTS=-Xms512m -Xmx1g
-      - TZ=Asia/Shanghai
-      - MYSQL_URL=jdbc:mysql://host.docker.internal:3306/freeimg2?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
-      - MYSQL_USER=freeimg
-      - MYSQL_PASSWORD=change-me-db-password
-      - REDIS_HOST=host.docker.internal
-      - REDIS_PORT=6379
-      - API_BASE_URL=http://host.docker.internal:83
-      - API_KEY=change-me-api-key
-      - IMAGE_BASE_URL=https://example.com
+      - JAVA_OPTS=${JAVA_OPTS:--Xms512m -Xmx1g}
+      - TZ=${TZ:-Asia/Shanghai}
+      - MYSQL_URL=${MYSQL_URL:-jdbc:mysql://host.docker.internal:3306/freeimg2?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8}
+      - MYSQL_USER=${MYSQL_USER:-freeimg}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-change-me-db-password}
+      - REDIS_HOST=${REDIS_HOST:-host.docker.internal}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - API_BASE_URL=${API_BASE_URL:-http://host.docker.internal:83}
+      - API_KEY=${API_KEY:-change-me-api-key}
+      - IMAGE_BASE_URL=${IMAGE_BASE_URL:-https://example.com}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     deploy:
@@ -52,12 +53,14 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
     container_name: freeimg-frontend
     restart: unless-stopped
     ports:
-      - "8088:80"
+      - "${FRONTEND_PORT:-8088}:80"
     volumes:
-      - ./data/images:/usr/share/nginx/html/images
+      - ${IMAGE_DATA_DIR:-./data/images}:/usr/share/nginx/html/images
     depends_on:
       - freeimg-backend
     deploy:
