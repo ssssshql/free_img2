@@ -223,10 +223,101 @@ const streamController = ref(null)
 const messagesContainer = ref(null)
 const textareaRef = ref(null)
 
+const CODE_LANGUAGE_ALIASES = {
+  js: 'javascript',
+  jsx: 'javascript',
+  ts: 'typescript',
+  tsx: 'typescript',
+  sh: 'bash',
+  shell: 'bash',
+  zsh: 'bash',
+  yml: 'yaml',
+  py: 'python',
+  rb: 'ruby',
+  csharp: 'csharp',
+  'c#': 'csharp',
+  cpp: 'cpp',
+  'c++': 'cpp',
+  html: 'html',
+  xml: 'html',
+  vue: 'html'
+}
+
+const CODE_KEYWORDS = {
+  javascript: ['await', 'async', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'else', 'export', 'extends', 'finally', 'for', 'from', 'function', 'if', 'import', 'in', 'let', 'new', 'of', 'return', 'super', 'switch', 'this', 'throw', 'try', 'typeof', 'var', 'void', 'while', 'yield', 'true', 'false', 'null', 'undefined'],
+  typescript: ['await', 'async', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'declare', 'else', 'enum', 'export', 'extends', 'finally', 'for', 'from', 'function', 'if', 'implements', 'import', 'in', 'interface', 'let', 'namespace', 'new', 'of', 'private', 'protected', 'public', 'readonly', 'return', 'super', 'switch', 'this', 'throw', 'try', 'type', 'typeof', 'var', 'void', 'while', 'yield', 'true', 'false', 'null', 'undefined'],
+  java: ['abstract', 'boolean', 'break', 'case', 'catch', 'class', 'continue', 'default', 'else', 'enum', 'extends', 'final', 'finally', 'for', 'if', 'implements', 'import', 'instanceof', 'interface', 'new', 'null', 'private', 'protected', 'public', 'return', 'static', 'super', 'switch', 'this', 'throw', 'throws', 'try', 'void', 'while', 'true', 'false'],
+  python: ['and', 'as', 'async', 'await', 'break', 'class', 'continue', 'def', 'elif', 'else', 'except', 'finally', 'for', 'from', 'if', 'import', 'in', 'is', 'lambda', 'None', 'not', 'or', 'pass', 'return', 'self', 'try', 'while', 'with', 'yield', 'True', 'False'],
+  bash: ['case', 'cd', 'do', 'done', 'echo', 'elif', 'else', 'esac', 'export', 'fi', 'for', 'function', 'if', 'in', 'local', 'return', 'then', 'until', 'while'],
+  sql: ['add', 'alter', 'and', 'as', 'by', 'case', 'create', 'delete', 'desc', 'distinct', 'drop', 'else', 'end', 'from', 'group', 'having', 'in', 'insert', 'into', 'is', 'join', 'left', 'like', 'limit', 'not', 'null', 'on', 'or', 'order', 'right', 'select', 'set', 'table', 'then', 'update', 'values', 'when', 'where'],
+  json: ['true', 'false', 'null']
+}
+
+function escapeHtml(value) {
+  return String(value || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]))
+}
+
+function normalizeCodeLanguage(lang) {
+  const raw = String(lang || '').trim().toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9+#-]/g, '')
+  return CODE_LANGUAGE_ALIASES[raw] || raw
+}
+
+function highlightCode(code, lang) {
+  let html = escapeHtml(code)
+  const language = normalizeCodeLanguage(lang)
+  const tokens = []
+
+  const capture = (pattern, className) => {
+    html = html.replace(pattern, match => {
+      const key = String.fromCharCode(0xe000 + tokens.length)
+      tokens.push(`<span class="${className}">${match}</span>`)
+      return key
+    })
+  }
+
+  capture(/&lt;!--[\s\S]*?--&gt;/g, 'tok-comment')
+  capture(/\/\*[\s\S]*?\*\//g, 'tok-comment')
+  if (['javascript', 'typescript', 'java', 'cpp', 'csharp'].includes(language)) capture(/\/\/[^\n]*/g, 'tok-comment')
+  if (['bash', 'python', 'yaml'].includes(language)) capture(/#[^\n]*/g, 'tok-comment')
+  if (language === 'sql') capture(/--[^\n]*/g, 'tok-comment')
+  capture(/(&quot;(?:\\.|(?!&quot;)[\s\S])*?&quot;|'(?:\\.|[^'\\])*?'|`(?:\\.|[^`\\])*?`)/g, 'tok-string')
+
+  if (['html'].includes(language)) {
+    capture(/&lt;\/?[A-Za-z][\w:-]*/g, 'tok-tag')
+    capture(/\b[A-Za-z_:][\w:.-]*(?=\=)/g, 'tok-attr')
+  }
+
+  const keywords = CODE_KEYWORDS[language]
+  if (keywords?.length) {
+    const flags = language === 'sql' ? 'gi' : 'g'
+    capture(new RegExp(`\\b(?:${keywords.join('|')})\\b`, flags), 'tok-keyword')
+  }
+
+  capture(/\b\d+(?:\.\d+)?\b/g, 'tok-number')
+  capture(/\b[A-Za-z_$][\w$]*(?=\s*\()/g, 'tok-function')
+
+  return html.replace(/[-]/g, ch => tokens[ch.charCodeAt(0) - 0xe000])
+}
+
+const markdownRenderer = {
+  code({ text, lang }) {
+    const language = normalizeCodeLanguage(lang)
+    const label = language || 'text'
+    return `<pre class="code-block"><div class="code-block__header"><span class="code-block__dot"></span><span class="code-block__lang">${escapeHtml(label)}</span></div><code class="language-${escapeHtml(label)}">${highlightCode(text, language)}</code></pre>`
+  }
+}
+
 marked.use({
   gfm: true,
   breaks: true,
-  async: false
+  async: false,
+  renderer: markdownRenderer
 })
 
 const filteredConversations = computed(() => {
@@ -497,21 +588,98 @@ onMounted(() => {
   background: #f5f5f5;
   padding: 0.1rem 0.25rem;
   font-size: 0.85em;
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 }
 
-.markdown-body :deep(pre) {
-  margin-bottom: 0.8rem;
+.markdown-body :deep(pre.code-block) {
+  margin: 0 0 0.95rem;
+  overflow: hidden;
+  border: 1px solid #24272e;
+  border-radius: 0.9rem;
+  background: #0d1117;
+  color: #c9d1d9;
+  box-shadow: 0 14px 40px rgba(13, 17, 23, 0.14);
+}
+
+.markdown-body :deep(.code-block__header) {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.25rem;
+  border-bottom: 1px solid #24272e;
+  background: linear-gradient(180deg, #161b22 0%, #111820 100%);
+  padding: 0 0.9rem;
+}
+
+.markdown-body :deep(.code-block__dot) {
+  width: 0.56rem;
+  height: 0.56rem;
+  border-radius: 999px;
+  background: #ff5f57;
+  box-shadow: 0.85rem 0 0 #ffbd2e, 1.7rem 0 0 #28c840;
+  margin-right: 1.7rem;
+}
+
+.markdown-body :deep(.code-block__lang) {
+  color: #8b949e;
+  font-size: 0.72rem;
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.markdown-body :deep(pre.code-block code) {
+  display: block;
   overflow-x: auto;
-  border-radius: 0.75rem;
-  background: #1a1a1a;
-  padding: 0.85rem 1rem;
-  color: #e5e5e5;
+  background: transparent;
+  padding: 1rem 1.1rem 1.1rem;
+  color: inherit;
+  font-size: 0.86rem;
+  line-height: 1.75;
+  white-space: pre;
+  tab-size: 2;
 }
 
-.markdown-body :deep(pre code) {
+.markdown-body :deep(pre.code-block code::-webkit-scrollbar) {
+  height: 8px;
+}
+
+.markdown-body :deep(pre.code-block code::-webkit-scrollbar-track) {
   background: transparent;
-  padding: 0;
-  color: inherit;
+}
+
+.markdown-body :deep(pre.code-block code::-webkit-scrollbar-thumb) {
+  background: #30363d;
+  border-radius: 999px;
+}
+
+.markdown-body :deep(.tok-comment) {
+  color: #8b949e;
+  font-style: italic;
+}
+
+.markdown-body :deep(.tok-keyword) {
+  color: #ff7b72;
+}
+
+.markdown-body :deep(.tok-string) {
+  color: #a5d6ff;
+}
+
+.markdown-body :deep(.tok-number) {
+  color: #79c0ff;
+}
+
+.markdown-body :deep(.tok-function) {
+  color: #d2a8ff;
+}
+
+.markdown-body :deep(.tok-tag) {
+  color: #7ee787;
+}
+
+.markdown-body :deep(.tok-attr) {
+  color: #ffa657;
 }
 
 .markdown-body :deep(blockquote) {
