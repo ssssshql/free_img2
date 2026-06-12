@@ -697,6 +697,18 @@ onMounted(() => {
   tab-size: 2;
 }
 
+.markdown-body :deep(pre.code-block code::selection),
+.markdown-body :deep(pre.code-block code *::selection) {
+  background: #2f81f7;
+  color: #fff;
+}
+
+.markdown-body :deep(pre.code-block code::-moz-selection),
+.markdown-body :deep(pre.code-block code *::-moz-selection) {
+  background: #2f81f7;
+  color: #fff;
+}
+
 .markdown-body :deep(pre.code-block code::-webkit-scrollbar) {
   height: 8px;
 }
