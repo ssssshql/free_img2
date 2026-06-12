@@ -52,10 +52,14 @@ const turnstileToken = ref('')
 const turnstileRef = ref(null)
 const turnstileWidgetId = ref(null)
 
-const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
+const SITE_KEY = ref('')
 
-onMounted(() => {
-  if (SITE_KEY) loadTurnstile()
+onMounted(async () => {
+  try {
+    const res = await (await import('@/api/auth')).getTurnstileSiteKey()
+    SITE_KEY.value = res.data?.siteKey || ''
+  } catch (e) {}
+  if (SITE_KEY.value) loadTurnstile()
 })
 
 function loadTurnstile() {

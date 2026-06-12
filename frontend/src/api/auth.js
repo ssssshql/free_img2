@@ -15,3 +15,7 @@ export function logout() {
 export function getMe() {
   return request.get('/auth/me')
 }
+
+export function getTurnstileSiteKey() {
+  return request.get('/auth/turnstile-site-key')
+}

@@ -60,5 +60,6 @@ freeimg:
   daily-limit: 500
   turnstile:
     secret-key: ${TURNSTILE_SECRET_KEY:}
+    site-key: ${TURNSTILE_SITE_KEY:}
   generation:
     max-n: 3

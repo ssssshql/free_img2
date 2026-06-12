@@ -80,5 +80,5 @@ FreeImg2 is a Vue 3 + Spring Boot AI image generation app. The frontend is a Vit
 ### Configuration notes
 
 - Backend defaults live in `backend/src/main/resources/application.yml`, but deployment should prefer environment variables from `.env`/Compose.
-- The frontend Docker build receives `VITE_TURNSTILE_SITE_KEY` through a Compose build arg; changing this value requires rebuilding the frontend image.
+- The frontend fetches `TURNSTILE_SITE_KEY` at runtime from `/api/auth/turnstile-site-key`; the backend reads it from the `TURNSTILE_SITE_KEY` environment variable. Changing this value does not require rebuilding the frontend image.
 - Static generated images are served by the frontend Nginx container from the `IMAGE_DATA_DIR` volume at `/images/`.

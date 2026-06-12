@@ -76,7 +76,7 @@ freeimg2/
 | `API_KEY` | 图片/聊天 API Key | `change-me-api-key` |
 | `IMAGE_BASE_URL` | 对外访问图片的基础地址 | `https://example.com` |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile 后端密钥，可留空关闭校验 | 空字符串 |
-| `VITE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile 前端 site key，可留空不加载组件 | 空字符串 |
+| `TURNSTILE_SITE_KEY` | Cloudflare Turnstile 前端 site key，可留空不加载组件 | 空字符串 |
 
 ## 初始化数据库
 
@@ -130,6 +130,60 @@ docker compose up -d --build
 - 前端：`http://localhost:8088`
 - webchat2api：`http://localhost:83`
 - 后端容器内部端口：`8080`，由前端 Nginx 通过服务名代理访问
+
+## Docker Hub 镜像部署（推荐）
+
+本项目通过 GitHub Actions 自动构建并推送 Docker 镜像到 Docker Hub，无需本地构建。
+
+### 前置条件
+
+1. Fork 或 clone 本仓库到 GitHub
+2. 在 GitHub 仓库 Settings → Secrets and variables → Actions 中配置：
+
+**Variables：**
+| 名称 | 说明 |
+|---|---|
+| `DOCKERHUB_USERNAME` | Docker Hub 用户名 |
+
+**Secrets：**
+| 名称 | 说明 |
+|---|---|
+| `DOCKERHUB_TOKEN` | Docker Hub Access Token |
+
+3. 推送代码到 `main` 分支后，GitHub Actions 会自动构建并推送镜像：
+   - `${DOCKERHUB_USERNAME}/freeimg2-backend:latest`
+   - `${DOCKERHUB_USERNAME}/freeimg2-frontend:latest`
+
+### 服务器部署
+
+```bash
+# 1. 拉取配置文件
+curl -O https://raw.githubusercontent.com/YOUR_USERNAME/freeimg2/main/docker-compose.image.yml
+curl -O https://raw.githubusercontent.com/YOUR_USERNAME/freeimg2/main/.env.example
+cp .env.example .env
+
+# 2. 修改 .env
+#    - DOCKERHUB_USERNAME：你的 Docker Hub 用户名
+#    - MYSQL_URL / MYSQL_USER / MYSQL_PASSWORD：数据库连接信息
+#    - REDIS_HOST / REDIS_PORT：Redis 连接信息
+#    - API_BASE_URL / API_KEY：AI 接口地址和密钥
+#    - IMAGE_BASE_URL：图片对外访问域名
+
+# 3. 启动服务
+docker compose -f docker-compose.image.yml up -d
+
+# 4. 查看日志
+docker compose -f docker-compose.image.yml logs -f
+
+# 5. 更新到最新版本
+docker compose -f docker-compose.image.yml pull
+docker compose -f docker-compose.image.yml up -d
+```
+
+默认端口与本地构建一致：
+
+- 前端：`http://localhost:8088`
+- webchat2api：`http://localhost:83`
 
 ## 安全提醒
 

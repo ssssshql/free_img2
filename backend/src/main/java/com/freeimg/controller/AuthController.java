@@ -21,6 +21,9 @@ public class AuthController {
     @Value("${freeimg.turnstile.secret-key:}")
     private String turnstileSecretKey;
 
+    @Value("${freeimg.turnstile.site-key:}")
+    private String turnstileSiteKey;
+
     @Data
     static class RegisterRequest {
         private String username;
@@ -89,5 +92,10 @@ public class AuthController {
     @GetMapping("/me")
     public Result<Object> me() {
         return Result.ok(userService.getCurrentUser());
+    }
+
+    @GetMapping("/turnstile-site-key")
+    public Result<Object> getTurnstileSiteKey() {
+        return Result.ok(java.util.Map.of("siteKey", turnstileSiteKey != null ? turnstileSiteKey : ""));
     }
 }

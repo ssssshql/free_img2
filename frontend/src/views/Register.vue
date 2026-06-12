@@ -63,14 +63,18 @@ const turnstileToken = ref('')
 const turnstileRef = ref(null)
 const turnstileWidgetId = ref(null)
 
-const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
+const SITE_KEY = ref('')
 const inviteFromQuery = computed(() => !!route.query.invite)
 
-onMounted(() => {
+onMounted(async () => {
   if (route.query.invite) {
     form.inviteCode = String(route.query.invite)
   }
-  if (SITE_KEY) loadTurnstile()
+  try {
+    const res = await (await import('@/api/auth')).getTurnstileSiteKey()
+    SITE_KEY.value = res.data?.siteKey || ''
+  } catch (e) {}
+  if (SITE_KEY.value) loadTurnstile()
 })
 
 function loadTurnstile() {

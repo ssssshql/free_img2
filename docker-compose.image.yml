@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # === webchat2api ===
+  webchat2api:
+    image: zqbxdev/webchat2api:latest
+    container_name: webchat2api
+    restart: unless-stopped
+    ports:
+      - "${WEBCHAT_PORT:-83}:83"
+    volumes:
+      - ${WEBCHAT_DATA_DIR:-./data/webchat2api}:/app/data
+    environment:
+      - PORT=83
+      - HOST=0.0.0.0
+      - LOGIN_SECRET=${LOGIN_SECRET:-change-me-login-secret}
+      - PROXY_URL=${PROXY_URL:-http://host.docker.internal:7890}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # === 后端服务 ===
+  freeimg-backend:
+    image: ${DOCKERHUB_USERNAME}/freeimg2-backend:latest
+    container_name: freeimg-backend
+    restart: unless-stopped
+    environment:
+      - JAVA_OPTS=${JAVA_OPTS:--Xms512m -Xmx1g}
+      - TZ=${TZ:-Asia/Shanghai}
+      - MYSQL_URL=${MYSQL_URL:-jdbc:mysql://host.docker.internal:3306/freeimg2?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8}
+      - MYSQL_USER=${MYSQL_USER:-freeimg}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-change-me-db-password}
+      - REDIS_HOST=${REDIS_HOST:-host.docker.internal}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - API_BASE_URL=${API_BASE_URL:-http://host.docker.internal:83}
+      - API_KEY=${API_KEY:-change-me-api-key}
+      - IMAGE_BASE_URL=${IMAGE_BASE_URL:-https://example.com}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  # === 前端服务 ===
+  freeimg-frontend:
+    image: ${DOCKERHUB_USERNAME}/freeimg2-frontend:latest
+    container_name: freeimg-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8088}:80"
+    volumes:
+      - ${IMAGE_DATA_DIR:-./data/images}:/usr/share/nginx/html/images
+    depends_on:
+      - freeimg-backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
