@@ -133,41 +133,26 @@ docker compose up -d --build
 
 ## Docker Hub 镜像部署（推荐）
 
-本项目通过 GitHub Actions 自动构建并推送 Docker 镜像到 Docker Hub，无需本地构建。
+本项目通过 GitHub Actions 自动构建并推送 Docker 镜像到 Docker Hub，用户无需本地构建。
 
-### 前置条件
-
-1. Fork 或 clone 本仓库到 GitHub
-2. 在 GitHub 仓库 Settings → Secrets and variables → Actions 中配置：
-
-**Variables：**
-| 名称 | 说明 |
-|---|---|
-| `DOCKERHUB_USERNAME` | Docker Hub 用户名 |
-
-**Secrets：**
-| 名称 | 说明 |
-|---|---|
-| `DOCKERHUB_TOKEN` | Docker Hub Access Token |
-
-3. 推送代码到 `main` 分支后，GitHub Actions 会自动构建并推送镜像：
-   - `${DOCKERHUB_USERNAME}/freeimg2-backend:latest`
-   - `${DOCKERHUB_USERNAME}/freeimg2-frontend:latest`
+镜像地址：
+- `sssshql/freeimg2-backend:latest`
+- `sssshql/freeimg2-frontend:latest`
 
 ### 服务器部署
 
 ```bash
 # 1. 拉取配置文件
-curl -O https://raw.githubusercontent.com/YOUR_USERNAME/freeimg2/main/docker-compose.image.yml
-curl -O https://raw.githubusercontent.com/YOUR_USERNAME/freeimg2/main/.env.example
+curl -O https://raw.githubusercontent.com/sssshql/freeimg2/main/docker-compose.image.yml
+curl -O https://raw.githubusercontent.com/sssshql/freeimg2/main/.env.example
 cp .env.example .env
 
 # 2. 修改 .env
-#    - DOCKERHUB_USERNAME：你的 Docker Hub 用户名
 #    - MYSQL_URL / MYSQL_USER / MYSQL_PASSWORD：数据库连接信息
 #    - REDIS_HOST / REDIS_PORT：Redis 连接信息
 #    - API_BASE_URL / API_KEY：AI 接口地址和密钥
 #    - IMAGE_BASE_URL：图片对外访问域名
+#    - TURNSTILE_SECRET_KEY / TURNSTILE_SITE_KEY：Turnstile 密钥，留空则关闭
 
 # 3. 启动服务
 docker compose -f docker-compose.image.yml up -d

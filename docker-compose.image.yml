@@ -20,7 +20,7 @@ services:
 
   # === 后端服务 ===
   freeimg-backend:
-    image: ${DOCKERHUB_USERNAME}/freeimg2-backend:latest
+    image: sssshql/freeimg2-backend:latest
     container_name: freeimg-backend
     restart: unless-stopped
     environment:
@@ -45,7 +45,7 @@ services:
 
   # === 前端服务 ===
   freeimg-frontend:
-    image: ${DOCKERHUB_USERNAME}/freeimg2-frontend:latest
+    image: sssshql/freeimg2-frontend:latest
     container_name: freeimg-frontend
     restart: unless-stopped
     ports:
