@@ -35,6 +35,7 @@ services:
       - API_KEY=${API_KEY:-change-me-api-key}
       - IMAGE_BASE_URL=${IMAGE_BASE_URL:-https://example.com}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     deploy:
