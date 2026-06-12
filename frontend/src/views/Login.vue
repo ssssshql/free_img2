@@ -22,10 +22,6 @@
         </div>
         <!-- Turnstile -->
         <div v-if="turnstileVisible" class="flex justify-center">
-          <div v-if="!turnstileRendered" class="flex items-center gap-2 py-2 text-[#999] text-xs">
-            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-            加载验证组件...
-          </div>
           <div ref="turnstileRef"></div>
         </div>
         <button type="submit" :disabled="loading || !canSubmit"
@@ -58,7 +54,6 @@ const turnstileToken = ref('')
 const turnstileRef = ref(null)
 const turnstileWidgetId = ref(null)
 const turnstileReady = ref(false)
-const turnstileRendered = ref(false)
 const turnstileVisible = ref(false)
 
 const SITE_KEY = ref('')
@@ -94,6 +89,13 @@ function loadTurnstile() {
 
 function renderTurnstile() {
   if (!turnstileRef.value || !window.turnstile) return
+  const observer = new MutationObserver(() => {
+    if (turnstileRef.value?.querySelector('iframe')) {
+      observer.disconnect()
+      turnstileRendered.value = true
+    }
+  })
+  observer.observe(turnstileRef.value, { childList: true, subtree: true })
   turnstileWidgetId.value = window.turnstile.render(turnstileRef.value, {
     sitekey: SITE_KEY.value,
     callback: (token) => {
@@ -101,7 +103,6 @@ function renderTurnstile() {
       turnstileReady.value = true
     }
   })
-  turnstileRendered.value = true
 }
 
 function resetTurnstile() {
