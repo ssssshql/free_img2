@@ -20,7 +20,7 @@ services:
 
   # === 后端服务 ===
   freeimg-backend:
-    image: sssshql/freeimg2-backend:latest
+    image: ssssshql/freeimg2-backend:latest
     container_name: freeimg-backend
     restart: unless-stopped
     environment:
@@ -45,7 +45,7 @@ services:
 
   # === 前端服务 ===
   freeimg-frontend:
-    image: sssshql/freeimg2-frontend:latest
+    image: ssssshql/freeimg2-frontend:latest
     container_name: freeimg-frontend
     restart: unless-stopped
     ports:
