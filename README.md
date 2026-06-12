@@ -136,15 +136,15 @@ docker compose up -d --build
 本项目通过 GitHub Actions 自动构建并推送 Docker 镜像到 Docker Hub，用户无需本地构建。
 
 镜像地址：
-- `ssssshql/freeimg2-backend:latest`
-- `ssssshql/freeimg2-frontend:latest`
+- `sssssshql/freeimg2-backend:latest`
+- `sssssshql/freeimg2-frontend:latest`
 
 ### 服务器部署
 
 ```bash
 # 1. 拉取配置文件
-curl -O https://raw.githubusercontent.com/sssshql/free_img2/main/docker-compose.image.yml
-curl -O https://raw.githubusercontent.com/sssshql/free_img2/main/.env.example
+curl -O https://raw.githubusercontent.com/ssssshql/free_img2/main/docker-compose.image.yml
+curl -O https://raw.githubusercontent.com/ssssshql/free_img2/main/.env.example
 cp .env.example .env
 
 # 2. 修改 .env
