@@ -31,8 +31,14 @@
             :class="inviteFromQuery ? 'opacity-70 cursor-not-allowed' : ''" />
         </div>
         <!-- Turnstile -->
-        <div ref="turnstileRef" class="flex justify-center"></div>
-        <button type="submit" :disabled="loading"
+        <div v-if="SITE_KEY" class="flex justify-center">
+          <div v-if="!turnstileReady" class="flex items-center gap-2 py-2 text-[#999] text-xs">
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+            加载验证组件...
+          </div>
+          <div ref="turnstileRef" :class="turnstileReady ? '' : 'hidden'"></div>
+        </div>
+        <button type="submit" :disabled="loading || (SITE_KEY && !turnstileReady)"
           class="w-full h-11 rounded-full bg-black text-white text-sm font-medium flex items-center justify-center gap-2 mt-2 hover:bg-[#1a1a1a] transition-colors disabled:opacity-30">
           <svg v-if="loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
           {{ loading ? '注册中...' : '创建账号' }}
@@ -62,6 +68,7 @@ const form = reactive({ username: '', password: '', confirmPassword: '', inviteC
 const turnstileToken = ref('')
 const turnstileRef = ref(null)
 const turnstileWidgetId = ref(null)
+const turnstileReady = ref(false)
 
 const SITE_KEY = ref('')
 const inviteFromQuery = computed(() => !!route.query.invite)
@@ -93,8 +100,11 @@ function loadTurnstile() {
 function renderTurnstile() {
   if (!turnstileRef.value || !window.turnstile) return
   turnstileWidgetId.value = window.turnstile.render(turnstileRef.value, {
-    sitekey: SITE_KEY,
-    callback: (token) => { turnstileToken.value = token }
+    sitekey: SITE_KEY.value,
+    callback: (token) => {
+      turnstileToken.value = token
+      turnstileReady.value = true
+    }
   })
 }
 

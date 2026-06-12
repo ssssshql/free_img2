@@ -17,6 +17,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
                     .notMatch(
                             "/api/auth/login",
                             "/api/auth/register",
+                            "/api/auth/turnstile-site-key",
                             "/api/gallery/**",
                             "/api/ranking",
                             "/api/prompt-templates/**",
