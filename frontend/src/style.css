@@ -55,6 +55,34 @@ html, body {
   color: #000;
 }
 
+.bg-black,
+button.bg-black,
+a.bg-black,
+.rounded-full.bg-black,
+.rounded-lg.bg-black {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bg-black ::selection,
+.bg-black *::selection,
+button.bg-black::selection,
+a.bg-black::selection,
+.rounded-full.bg-black::selection,
+.rounded-lg.bg-black::selection {
+  background: #2f81f7;
+  color: #fff;
+}
+
+.bg-black ::-moz-selection,
+.bg-black *::-moz-selection,
+button.bg-black::-moz-selection,
+a.bg-black::-moz-selection,
+.rounded-full.bg-black::-moz-selection,
+.rounded-lg.bg-black::-moz-selection {
+  background: #2f81f7;
+  color: #fff;
+}
+
 /* ========= Masonry / Waterfall Grid ========= */
 .masonry {
   column-count: 5;

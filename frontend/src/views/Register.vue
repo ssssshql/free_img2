@@ -26,7 +26,9 @@
         </div>
         <div>
           <input v-model="form.inviteCode" type="text" placeholder="邀请码（可选，可跳过审批）"
-            class="w-full h-11 px-4 rounded-lg bg-white border border-[#e5e5e5] text-sm text-black placeholder-[#999] outline-none focus:border-black transition-colors" />
+            :readonly="inviteFromQuery"
+            class="w-full h-11 px-4 rounded-lg bg-white border border-[#e5e5e5] text-sm text-black placeholder-[#999] outline-none focus:border-black transition-colors"
+            :class="inviteFromQuery ? 'opacity-70 cursor-not-allowed' : ''" />
         </div>
         <!-- Turnstile -->
         <div ref="turnstileRef" class="flex justify-center"></div>
@@ -47,7 +49,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { showToast } from '@/utils/request'
@@ -62,6 +64,7 @@ const turnstileRef = ref(null)
 const turnstileWidgetId = ref(null)
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
+const inviteFromQuery = computed(() => !!route.query.invite)
 
 onMounted(() => {
   if (route.query.invite) {
