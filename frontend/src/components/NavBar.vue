@@ -36,6 +36,8 @@
                   </div>
                   <!-- Mobile nav links in dropdown -->
                   <router-link v-for="link in visibleLinks" :key="link.to" :to="link.to" class="dd-item md:hidden">
+                    <span v-if="link.icon" class="text-[#666]" v-html="link.icon"></span>
+                    <span v-else class="w-4 h-4"></span>
                     {{ link.label }}
                   </router-link>
                   <div class="md:hidden my-1.5 h-px bg-[#e5e5e5]"></div>
@@ -75,11 +77,11 @@ const dropdownOpen = ref(false)
 const dropdownRef = ref(null)
 
 const navLinks = [
-  { to: '/', label: '广场' },
-  { to: '/templates', label: 'Prompt' },
-  { to: '/generate', label: '创作' },
-  { to: '/chat', label: '聊天', auth: true },
-  { to: '/resources', label: '我的资源', auth: true }
+  { to: '/', label: '广场', icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>' },
+  { to: '/templates', label: 'Prompt', icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" /></svg>' },
+  { to: '/generate', label: '创作', icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-6-6h12" /></svg>' },
+  { to: '/chat', label: '聊天', auth: true, icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>' },
+  { to: '/resources', label: '我的资源', auth: true, icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M3 12h18M3 17h12" /></svg>' }
 ]
 
 const visibleLinks = computed(() =>

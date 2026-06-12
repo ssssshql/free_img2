@@ -197,9 +197,14 @@
               <span>{{ row.useCount }}/{{ row.maxUses }} 次</span>
               <span>{{ row.createdAt }}</span>
             </div>
-            <button v-if="row.status === 0"
-              class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#333] hover:bg-black text-white transition-colors cursor-pointer"
-              @click="handleDisableCode(row.id)">禁用</button>
+            <div class="flex gap-2">
+              <button v-if="row.status === 0"
+                class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#f5f5f5] hover:bg-[#e8eaed] text-[#333] transition-colors cursor-pointer"
+                @click="copyInviteLink(row.code)">复制邀请链接</button>
+              <button v-if="row.status === 0"
+                class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#333] hover:bg-black text-white transition-colors cursor-pointer"
+                @click="handleDisableCode(row.id)">禁用</button>
+            </div>
           </div>
         </div>
 
@@ -230,7 +235,10 @@
                   </td>
                   <td class="px-5 py-3 text-[#999]">{{ row.createdAt }}</td>
                   <td class="px-5 py-3">
-                    <button v-if="row.status === 0" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#333] hover:bg-black text-white transition-colors cursor-pointer" @click="handleDisableCode(row.id)">禁用</button>
+                    <div class="flex gap-2">
+                      <button v-if="row.status === 0" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#f5f5f5] hover:bg-[#e8eaed] text-[#333] transition-colors cursor-pointer" @click="copyInviteLink(row.code)">复制邀请链接</button>
+                      <button v-if="row.status === 0" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#333] hover:bg-black text-white transition-colors cursor-pointer" @click="handleDisableCode(row.id)">禁用</button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -417,6 +425,32 @@ async function loadCodes() {
 
 async function handleDisableCode(id) {
   try { await disableInviteCode(id); showToast('已禁用', 'success'); loadCodes() } catch (e) {}
+}
+
+function getInviteLink(code) {
+  return `${window.location.origin}/register?invite=${encodeURIComponent(code)}`
+}
+
+async function copyInviteLink(code) {
+  const link = getInviteLink(code)
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(link)
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = link
+      textarea.setAttribute('readonly', '')
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      textarea.remove()
+    }
+    showToast('邀请链接已复制', 'success')
+  } catch (e) {
+    showToast('复制失败', 'error')
+  }
 }
 
 async function loadConfigs() {

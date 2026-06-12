@@ -48,11 +48,12 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { showToast } from '@/utils/request'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const loading = ref(false)
 const form = reactive({ username: '', password: '', confirmPassword: '', inviteCode: '' })
@@ -63,6 +64,9 @@ const turnstileWidgetId = ref(null)
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
 
 onMounted(() => {
+  if (route.query.invite) {
+    form.inviteCode = String(route.query.invite)
+  }
   if (SITE_KEY) loadTurnstile()
 })
 
