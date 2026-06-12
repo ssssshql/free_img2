@@ -31,14 +31,14 @@
             :class="inviteFromQuery ? 'opacity-70 cursor-not-allowed' : ''" />
         </div>
         <!-- Turnstile -->
-        <div v-if="SITE_KEY" class="flex justify-center">
-          <div v-if="!turnstileReady" class="flex items-center gap-2 py-2 text-[#999] text-xs">
+        <div v-if="turnstileVisible" class="flex justify-center">
+          <div v-if="!turnstileRendered" class="flex items-center gap-2 py-2 text-[#999] text-xs">
             <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
             加载验证组件...
           </div>
-          <div ref="turnstileRef" :class="turnstileReady ? '' : 'hidden'"></div>
+          <div ref="turnstileRef"></div>
         </div>
-        <button type="submit" :disabled="loading || (SITE_KEY && !turnstileReady)"
+        <button type="submit" :disabled="loading || !canSubmit"
           class="w-full h-11 rounded-full bg-black text-white text-sm font-medium flex items-center justify-center gap-2 mt-2 hover:bg-[#1a1a1a] transition-colors disabled:opacity-30">
           <svg v-if="loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
           {{ loading ? '注册中...' : '创建账号' }}
@@ -69,9 +69,18 @@ const turnstileToken = ref('')
 const turnstileRef = ref(null)
 const turnstileWidgetId = ref(null)
 const turnstileReady = ref(false)
+const turnstileRendered = ref(false)
+const turnstileVisible = ref(false)
 
 const SITE_KEY = ref('')
 const inviteFromQuery = computed(() => !!route.query.invite)
+const canSubmit = computed(() => {
+  if (!form.username || !form.password || !form.confirmPassword) return false
+  if (form.password.length < 6) return false
+  if (form.password !== form.confirmPassword) return false
+  if (turnstileVisible.value && !turnstileReady.value) return false
+  return true
+})
 
 onMounted(async () => {
   if (route.query.invite) {
@@ -81,7 +90,10 @@ onMounted(async () => {
     const res = await (await import('@/api/auth')).getTurnstileSiteKey()
     SITE_KEY.value = res.data?.siteKey || ''
   } catch (e) {}
-  if (SITE_KEY.value) loadTurnstile()
+  if (SITE_KEY.value) {
+    turnstileVisible.value = true
+    loadTurnstile()
+  }
 })
 
 function loadTurnstile() {
@@ -106,6 +118,7 @@ function renderTurnstile() {
       turnstileReady.value = true
     }
   })
+  turnstileRendered.value = true
 }
 
 function resetTurnstile() {
