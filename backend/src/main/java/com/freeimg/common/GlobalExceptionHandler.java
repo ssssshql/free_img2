@@ -19,8 +19,21 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RuntimeException.class)
     public Result<Void> handleRuntimeException(RuntimeException e) {
-        log.warn("业务异常: {}", e.getMessage());
-        return Result.fail(e.getMessage());
+        String message = getExceptionMessage(e);
+        log.warn("业务异常: {}", message);
+        return Result.fail(message);
+    }
+
+    private String getExceptionMessage(Throwable e) {
+        Throwable current = e;
+        while (current != null) {
+            String message = current.getMessage();
+            if (message != null && !message.isBlank()) {
+                return message;
+            }
+            current = current.getCause();
+        }
+        return "服务器内部错误";
     }
 
     @ExceptionHandler(Exception.class)
