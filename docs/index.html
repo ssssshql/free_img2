@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreeImg2 - AI 图片生成平台</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://code.iconify.design/2/2.2.1/iconify.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --bg-white: #ffffff;
+      --bg-gray: #f1f3f5;
+      --text-primary: #212529;
+      --text-secondary: #495057;
+      --text-muted: #868e96;
+      --accent: #4263eb;
+      --accent-light: #dbe4ff;
+      --border: #dee2e6;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    .logo svg { color: var(--accent); }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--accent); }
+
+    .btn-github {
+      background: var(--accent);
+      color: white !important;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .btn-github:hover { background: #3b5bdb; }
+
+    /* Hero */
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 60px 24px 40px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 24px;
+      line-height: 1.6;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover { background: #3b5bdb; }
+
+    .btn-outline {
+      background: white;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Section */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .section-desc {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 32px;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: box-shadow 0.2s;
+    }
+
+    .card:hover { box-shadow: var(--shadow-md); }
+
+    .card-icon {
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .stat {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-icon { margin-bottom: 8px; }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .feature-icon { margin-bottom: 16px; }
+
+    .feature h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .feature p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Install */
+    .install-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .install-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .install-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .install-body { padding: 24px; }
+
+    .step {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .step:last-child { margin-bottom: 0; }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .step-content p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    code {
+      font-family: 'Fira Code', 'Consolas', monospace;
+    }
+
+    .inline-code {
+      background: var(--bg-gray);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    /* Dependencies */
+    .deps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .dep-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .dep-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dep-icon { flex-shrink: 0; }
+
+    .dep-meta h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .dep-meta a {
+      font-size: 11px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .dep-card > p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      background: var(--bg-gray);
+      color: var(--text-secondary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .dep-use {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .dep-use h4 {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .dep-use ul {
+      list-style: none;
+    }
+
+    .dep-use li {
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 2px 0;
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .dep-use li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 4px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    /* Tech Stack */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .stack-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .stack-card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .stack-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .stack-item:hover { background: var(--bg-gray); }
+
+    .stack-item .name {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .stack-item .desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    /* Config */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .config-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .config-card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .config-row {
+      display: flex;
+      align-items: center;
+      padding: 8px;
+      margin-bottom: 4px;
+      background: var(--bg-gray);
+      border-radius: 4px;
+    }
+
+    .config-var {
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 160px;
+    }
+
+    .config-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Notice */
+    .notice {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-left: 3px solid #f59f00;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .notice-icon { flex-shrink: 0; color: #f59f00; }
+
+    .notice h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .notice ul {
+      list-style: none;
+    }
+
+    .notice li {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 2px 0;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .notice li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 4px;
+      height: 4px;
+      background: #f59f00;
+      border-radius: 50%;
+    }
+
+    /* Quick Start */
+    .quickstart {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .qs-step {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      flex: 1;
+      max-width: 200px;
+    }
+
+    .qs-num {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .qs-icon { margin-bottom: 12px; }
+
+    .qs-step h3 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .qs-step p {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .qs-arrow {
+      color: var(--accent);
+      font-size: 20px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--text-primary);
+      color: white;
+      margin-top: 40px;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 24px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 32px;
+    }
+
+    .footer-brand h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .footer-brand p {
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .footer-links h4 {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .footer-links ul { list-style: none; }
+
+    .footer-links li {
+      padding: 3px 0;
+    }
+
+    .footer-links a {
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: white; }
+
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+    }
+
+    .footer-bottom p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: 1fr; }
+      .deps-grid { grid-template-columns: 1fr; }
+      .stack-grid { grid-template-columns: 1fr; }
+      .config-grid { grid-template-columns: 1fr; }
+      .quickstart { flex-direction: column; }
+      .qs-arrow { transform: rotate(90deg); }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      nav { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 24px; }
+      .stats { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="iconify" data-icon="skill-icons:vuejs-light" data-width="24"></span>
+        FreeImg2
+      </div>
+      <nav>
+        <a href="#features">功能特性</a>
+        <a href="#install">安装指南</a>
+        <a href="#deps">依赖项目</a>
+        <a href="#config">配置说明</a>
+        <a href="https://github.com/ssssshql/free_img2" class="btn-github" target="_blank">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>AI 图片生成 <span>一站式平台</span></h1>
+    <p>基于 Vue 3 + Spring Boot 的现代化 AI 图片生成平台，集成图片生成、编辑、画廊展示、聊天对话等功能，支持 Docker 一键部署。</p>
+    <div class="hero-btns">
+      <a href="#install" class="btn btn-primary">快速开始</a>
+      <a href="https://github.com/ssssshql/free_img2" class="btn btn-outline" target="_blank">查看源码</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-icon"><span class="iconify" data-icon="skill-icons:vuejs-light" data-width="32"></span></div>
+        <div class="stat-value">Vue 3</div>
+        <div class="stat-label">前端框架</div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon"><span class="iconify" data-icon="skill-icons:spring-light" data-width="32"></span></div>
+        <div class="stat-value">Spring Boot</div>
+        <div class="stat-label">后端框架</div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon"><span class="iconify" data-icon="skill-icons:docker-light" data-width="32"></span></div>
+        <div class="stat-value">Docker</div>
+        <div class="stat-label">容器化部署</div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon"><span class="iconify" data-icon="skill-icons:java-light" data-width="32"></span></div>
+        <div class="stat-value">安全</div>
+        <div class="stat-label">用户权限管理</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <h2 class="section-title">功能特性</h2>
+    <p class="section-desc">一站式 AI 图片生成与管理平台</p>
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-icon"><span class="iconify" data-icon="skill-icons:vuejs-light" data-width="28"></span></div>
+        <h3>AI 图片生成</h3>
+        <p>支持文本生成图片、图片编辑，集成多种 AI 模型，满足不同创作需求</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><span class="iconify" data-icon="skill-icons:java-light" data-width="28"></span></div>
+        <h3>图片画廊</h3>
+        <p>公开/私有图片管理，支持点赞、详情查看，打造社区氛围</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><span class="iconify" data-icon="skill-icons:docker-light" data-width="28"></span></div>
+        <h3>智能聊天</h3>
+        <p>流式响应对话，支持多种 AI 模型，实时交互体验</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><span class="iconify" data-icon="skill-icons:mysql-light" data-width="28"></span></div>
+        <h3>提示词模板</h3>
+        <p>预置常用提示词模板，快速生成高质量图片</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><span class="iconify" data-icon="skill-icons:redis-light" data-width="28"></span></div>
+        <h3>用户管理</h3>
+        <p>注册审批、邀请码机制、用户封禁、角色权限管理</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><span class="iconify" data-icon="skill-icons:spring-light" data-width="28"></span></div>
+        <h3>后台管理</h3>
+        <p>完整的管理后台，支持数据统计、用户管理、系统配置</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--bg-gray); margin: 0 -9999px; padding: 40px 9999px;">
+    <h2 class="section-title">系统截图</h2>
+    <p class="section-desc">直观了解平台功能</p>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 1100px; margin: 0 auto;">
+      <div style="background: white; border-radius: 8px; overflow: hidden; border: 1px solid var(--border);">
+        <img src="https://picgo.19991029.xyz/20260611131735929.png" alt="截图1" style="width: 100%; display: block;">
+      </div>
+      <div style="background: white; border-radius: 8px; overflow: hidden; border: 1px solid var(--border);">
+        <img src="https://picgo.19991029.xyz/20260611131805187.png" alt="截图2" style="width: 100%; display: block;">
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="section">
+    <h2 class="section-title">安装指南</h2>
+    <p class="section-desc">快速部署 FreeImg2</p>
+
+    <div class="install-card" style="margin-bottom: 24px;">
+      <div class="install-header">
+        <h3><span class="iconify" data-icon="skill-icons:docker-light" data-width="20"></span> Docker Compose 部署（推荐）</h3>
+        <span class="badge">一键部署</span>
+      </div>
+      <div class="install-body">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>拉取配置文件</h4>
+            <pre><code>curl -O https://raw.githubusercontent.com/ssssshql/free_img2/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/ssssshql/free_img2/main/.env.example</code></pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>配置环境变量</h4>
+            <p>复制 <span class="inline-code">.env.example</span> 为 <span class="inline-code">.env</span> 并修改配置</p>
+            <pre><code>cp .env.example .env
+
+# 编辑 .env 文件，配置数据库、Redis、AI API 等信息</code></pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>启动服务</h4>
+            <pre><code>docker compose up -d --build
+
+# 查看状态
+docker compose ps</code></pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>访问服务</h4>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+              <div style="background: var(--bg-gray); padding: 12px; border-radius: 6px; text-align: center;">
+                <div style="font-size: 20px; font-weight: 700; color: var(--accent);">8088</div>
+                <div style="font-size: 11px; color: var(--text-muted);">前端</div>
+              </div>
+              <div style="background: var(--bg-gray); padding: 12px; border-radius: 6px; text-align: center;">
+                <div style="font-size: 20px; font-weight: 700; color: var(--accent);">83</div>
+                <div style="font-size: 11px; color: var(--text-muted);">webchat2api</div>
+              </div>
+              <div style="background: var(--bg-gray); padding: 12px; border-radius: 6px; text-align: center;">
+                <div style="font-size: 20px; font-weight: 700; color: var(--accent);">8080</div>
+                <div style="font-size: 11px; color: var(--text-muted);">后端（内部）</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="install-card">
+      <div class="install-header">
+        <h3><span class="iconify" data-icon="skill-icons:docker-light" data-width="20"></span> Docker Hub 镜像部署</h3>
+        <span class="badge">免构建</span>
+      </div>
+      <div class="install-body">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>使用预构建镜像</h4>
+            <p>本项目通过 GitHub Actions 自动构建 Docker 镜像</p>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--bg-gray); border-radius: 6px;">
+                <span style="font-family: monospace; font-size: 12px; color: var(--accent);">ssssshql/freeimg2-backend:latest</span>
+                <span style="font-size: 11px; color: var(--text-muted); margin-left: auto;">后端镜像</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--bg-gray); border-radius: 6px;">
+                <span style="font-family: monospace; font-size: 12px; color: var(--accent);">ssssshql/freeimg2-frontend:latest</span>
+                <span style="font-size: 11px; color: var(--text-muted); margin-left: auto;">前端镜像</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>启动服务</h4>
+            <pre><code>curl -O https://raw.githubusercontent.com/ssssshql/free_img2/main/docker-compose.image.yml
+cp .env.example .env
+docker compose -f docker-compose.image.yml up -d</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="deps" class="section">
+    <h2 class="section-title">依赖项目</h2>
+    <p class="section-desc">感谢这些优秀的开源项目</p>
+    <div class="deps-grid">
+      <div class="dep-card">
+        <div class="dep-header">
+          <div class="dep-icon"><span class="iconify" data-icon="skill-icons:docker-light" data-width="32"></span></div>
+          <div class="dep-meta">
+            <h3>webchat2api</h3>
+            <a href="https://github.com/zqbxdev/webchat2api" target="_blank">zqbxdev/webchat2api</a>
+          </div>
+        </div>
+        <p>将 ChatGPT 网页版转换为 API 接口，为 FreeImg2 提供 AI 聊天和图片生成能力。</p>
+        <div class="tags">
+          <span class="tag">API 转换</span>
+          <span class="tag">ChatGPT</span>
+          <span class="tag">图像生成</span>
+        </div>
+        <div class="dep-use">
+          <h4>在 FreeImg2 中的用途</h4>
+          <ul>
+            <li>提供 OpenAI 兼容的 API 接口</li>
+            <li>支持图片生成和聊天对话</li>
+            <li>作为 AI 服务后端运行</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dep-card">
+        <div class="dep-header">
+          <div class="dep-icon"><span class="iconify" data-icon="skill-icons:java-light" data-width="32"></span></div>
+          <div class="dep-meta">
+            <h3>FlowPilot</h3>
+            <a href="https://github.com/QLHazyCoder/FlowPilot" target="_blank">QLHazyCoder/FlowPilot</a>
+          </div>
+        </div>
+        <p>工作流自动化引擎，可用于自动化 FreeImg2 的部署、测试和运维流程。</p>
+        <div class="tags">
+          <span class="tag">工作流</span>
+          <span class="tag">自动化</span>
+          <span class="tag">CI/CD</span>
+        </div>
+        <div class="dep-use">
+          <h4>在 FreeImg2 中的用途</h4>
+          <ul>
+            <li>自动化部署流程</li>
+            <li>持续集成与持续部署</li>
+            <li>任务调度与管理</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dep-card">
+        <div class="dep-header">
+          <div class="dep-icon"><span class="iconify" data-icon="skill-icons:cloudflare-light" data-width="32"></span></div>
+          <div class="dep-meta">
+            <h3>cloudflare_temp_email</h3>
+            <a href="https://github.com/QLHazyCoder/cloudflare_temp_email" target="_blank">QLHazyCoder/cloudflare_temp_email</a>
+          </div>
+        </div>
+        <p>基于 Cloudflare Workers 的临时邮箱服务，为 FreeImg2 提供用户注册验证功能。</p>
+        <div class="tags">
+          <span class="tag">临时邮箱</span>
+          <span class="tag">Cloudflare</span>
+          <span class="tag">邮箱验证</span>
+        </div>
+        <div class="dep-use">
+          <h4>在 FreeImg2 中的用途</h4>
+          <ul>
+            <li>用户注册邮箱验证</li>
+            <li>系统通知邮件</li>
+            <li>密码重置功能</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">技术栈</h2>
+    <p class="section-desc">现代化技术架构</p>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <h3>前端技术</h3>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:vuejs-light" data-width="20"></span>
+          <span class="name">Vue 3</span>
+          <span class="desc">渐进式框架</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:vite-light" data-width="20"></span>
+          <span class="name">Vite</span>
+          <span class="desc">构建工具</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:pinia-light" data-width="20"></span>
+          <span class="name">Pinia</span>
+          <span class="desc">状态管理</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:tailwindcss-light" data-width="20"></span>
+          <span class="name">Tailwind CSS</span>
+          <span class="desc">CSS 框架</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:javascript" data-width="20"></span>
+          <span class="name">Axios</span>
+          <span class="desc">HTTP 客户端</span>
+        </div>
+      </div>
+
+      <div class="stack-card">
+        <h3>后端技术</h3>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:java-light" data-width="20"></span>
+          <span class="name">Java 21</span>
+          <span class="desc">LTS 版本</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:spring-light" data-width="20"></span>
+          <span class="name">Spring Boot 3</span>
+          <span class="desc">企业级框架</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:mysql-light" data-width="20"></span>
+          <span class="name">MySQL</span>
+          <span class="desc">关系型数据库</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:redis-light" data-width="20"></span>
+          <span class="name">Redis</span>
+          <span class="desc">内存数据库</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:java-light" data-width="20"></span>
+          <span class="name">Sa-Token</span>
+          <span class="desc">权限认证</span>
+        </div>
+      </div>
+
+      <div class="stack-card">
+        <h3>基础设施</h3>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:docker-light" data-width="20"></span>
+          <span class="name">Docker</span>
+          <span class="desc">容器化</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:docker-light" data-width="20"></span>
+          <span class="name">Docker Compose</span>
+          <span class="desc">编排工具</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:nginx-light" data-width="20"></span>
+          <span class="name">Nginx</span>
+          <span class="desc">Web 服务器</span>
+        </div>
+        <div class="stack-item">
+          <span class="iconify" data-icon="skill-icons:cloudflare-light" data-width="20"></span>
+          <span class="name">Cloudflare</span>
+          <span class="desc">CDN 防护</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="config" class="section">
+    <h2 class="section-title">配置说明</h2>
+    <p class="section-desc">环境变量与配置项</p>
+    <div class="config-grid">
+      <div class="config-card">
+        <h3>数据库配置</h3>
+        <div class="config-row">
+          <span class="config-var">MYSQL_URL</span>
+          <span class="config-desc">MySQL JDBC 连接地址</span>
+        </div>
+        <div class="config-row">
+          <span class="config-var">MYSQL_USER</span>
+          <span class="config-desc">数据库用户名</span>
+        </div>
+        <div class="config-row">
+          <span class="config-var">MYSQL_PASSWORD</span>
+          <span class="config-desc">数据库密码</span>
+        </div>
+        <div class="config-row">
+          <span class="config-var">REDIS_HOST</span>
+          <span class="config-desc">Redis 主机地址</span>
+        </div>
+      </div>
+      <div class="config-card">
+        <h3>AI 服务配置</h3>
+        <div class="config-row">
+          <span class="config-var">API_BASE_URL</span>
+          <span class="config-desc">AI API 服务地址</span>
+        </div>
+        <div class="config-row">
+          <span class="config-var">API_KEY</span>
+          <span class="config-desc">AI API 密钥</span>
+        </div>
+        <div class="config-row">
+          <span class="config-var">IMAGE_BASE_URL</span>
+          <span class="config-desc">图片对外访问域名</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <div class="notice-icon"><span class="iconify" data-icon="mdi:alert" data-width="24"></span></div>
+      <div>
+        <h4>安全提醒</h4>
+        <ul>
+          <li>公开仓库前请确认 Git 历史中没有提交过真实密钥、密码、域名或证书</li>
+          <li>即使删除了 Git 历史，也应轮换已经暴露过的密码、API Key 和其他凭据</li>
+          <li>生产环境请使用强密码和安全的 API 密钥</li>
+          <li>建议启用 Cloudflare Turnstile 防止恶意注册</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">快速上手</h2>
+    <p class="section-desc">三步开始使用 FreeImg2</p>
+    <div class="quickstart">
+      <div class="qs-step">
+        <div class="qs-num">01</div>
+        <div class="qs-icon"><span class="iconify" data-icon="skill-icons:docker-light" data-width="40"></span></div>
+        <h3>部署服务</h3>
+        <p>Docker Compose 一键部署</p>
+      </div>
+      <div class="qs-arrow">→</div>
+      <div class="qs-step">
+        <div class="qs-num">02</div>
+        <div class="qs-icon"><span class="iconify" data-icon="skill-icons:java-light" data-width="40"></span></div>
+        <h3>注册账户</h3>
+        <p>首个用户自动成为管理员</p>
+      </div>
+      <div class="qs-arrow">→</div>
+      <div class="qs-step">
+        <div class="qs-num">03</div>
+        <div class="qs-icon"><span class="iconify" data-icon="skill-icons:vuejs-light" data-width="40"></span></div>
+        <h3>开始创作</h3>
+        <p>生成你的第一张图片</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <h3>FreeImg2</h3>
+        <p>AI 图片生成一站式平台</p>
+      </div>
+      <div class="footer-links">
+        <h4>快速链接</h4>
+        <ul>
+          <li><a href="#features">功能特性</a></li>
+          <li><a href="#install">安装指南</a></li>
+          <li><a href="#deps">依赖项目</a></li>
+          <li><a href="#config">配置说明</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>相关资源</h4>
+        <ul>
+          <li><a href="https://github.com/ssssshql/free_img2" target="_blank">GitHub 仓库</a></li>
+          <li><a href="https://github.com/zqbxdev/webchat2api" target="_blank">webchat2api</a></li>
+          <li><a href="https://github.com/QLHazyCoder/FlowPilot" target="_blank">FlowPilot</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>技术栈</h4>
+        <ul>
+          <li><a href="https://vuejs.org/" target="_blank">Vue 3</a></li>
+          <li><a href="https://spring.io/" target="_blank">Spring Boot</a></li>
+          <li><a href="https://www.docker.com/" target="_blank">Docker</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 FreeImg2. 开源项目，基于 MIT 许可证发布。</p>
+    </div>
+  </footer>
+</body>
+</html>
